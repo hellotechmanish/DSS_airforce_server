@@ -986,6 +986,8 @@ exports.latestdevicedata = async (req, res) => {
   }
 
   try {
+    const MAX_GRAPH_POINTS = 30;
+
     let resp = await DeviceMsg.aggregate([
       {
         $match: {
@@ -995,6 +997,23 @@ exports.latestdevicedata = async (req, res) => {
             $gte: startDate,
             $lte: endDate,
           },
+        },
+      },
+      {
+        $sort: {
+          dateAndTime: -1,
+          date: -1,
+          time: -1,
+        },
+      },
+      {
+        $limit: MAX_GRAPH_POINTS,
+      },
+      {
+        $sort: {
+          dateAndTime: 1,
+          date: 1,
+          time: 1,
         },
       },
     ]);
